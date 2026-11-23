@@ -6,6 +6,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {digitFromUnicode} from './keys.js';
+
 const NOTICE_ICON = Gio.ThemedIcon.new('view-grid-symbolic');
 
 /** Short OSD overlay (GNOME's own OSD window, auto-hides after ~1.5 s). */
@@ -75,10 +77,13 @@ export class SlotPopup {
         this._grab = Main.pushModal(box);
         box.grab_key_focus();
         box.connect('key-press-event', (_a, event) => {
-            const ch = String.fromCodePoint(event.get_key_unicode() || 32);
+            // Ignore key-repeat (e.g. the '0' of Super+0 still held down).
+            if (event.get_flags() & Clutter.EventFlags.FLAG_REPEATED)
+                return Clutter.EVENT_STOP;
+            const slot = digitFromUnicode(event.get_key_unicode());
             this.close();
-            if (/^[1-9]$/.test(ch))
-                onPick(Number(ch));
+            if (slot !== null)
+                onPick(slot);
             return Clutter.EVENT_STOP;
         });
         box.connect('button-press-event', () => {

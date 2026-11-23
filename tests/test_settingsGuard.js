@@ -61,3 +61,17 @@ test('serializer is used for saved originals', () => {
     g.restoreAll();
     assertEqual(s.values[KEY], ['<Super>1']);
 });
+
+test('missing key is skipped', () => {
+    let read = false;
+    const s = {
+        settings_schema: {has_key: k => k === 'other'},
+        get_value() { read = true; return true; },
+        set_value() { throw new Error('must not write'); },
+    };
+    const store = fakeStore();
+    const g = new SettingsGuard(() => s, store);
+    g.override('org.example', 'gone-key', false);
+    g.restoreAll();
+    assertEqual([read, store.data], [false, {}]);
+});

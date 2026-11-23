@@ -4,6 +4,10 @@
 
 const identity = v => v;
 
+// GSettings aborts the whole process on an unknown key, so check first.
+// Settings objects without a schema (test fakes) are assumed to have every key.
+const hasKey = (settings, key) => !settings.settings_schema || settings.settings_schema.has_key(key);
+
 export class SettingsGuard {
     /**
      * @param {(schemaId: string) => ({get_value(k), set_value(k, v)}|null)} getSettings
@@ -20,7 +24,7 @@ export class SettingsGuard {
 
     override(schemaId, key, value) {
         const settings = this._getSettings(schemaId);
-        if (!settings)
+        if (!settings || !hasKey(settings, key))
             return;
         const saved = {...this._store.load()};
         const id = `${schemaId}::${key}`;
@@ -37,8 +41,9 @@ export class SettingsGuard {
         for (const [id, original] of Object.entries(saved)) {
             const sep = id.lastIndexOf('::');
             const settings = this._getSettings(id.slice(0, sep));
-            if (settings)
-                settings.set_value(id.slice(sep + 2), this._deserialize(original));
+            const key = id.slice(sep + 2);
+            if (settings && hasKey(settings, key))
+                settings.set_value(key, this._deserialize(original));
         }
         this._store.save({});
     }

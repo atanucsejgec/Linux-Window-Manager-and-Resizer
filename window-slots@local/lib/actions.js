@@ -40,9 +40,15 @@ export function applyLayout(windows, rects, workspace) {
             win.unminimize();
         const {x, y, width, height} = rects[i];
         const place = () => win.move_resize_frame(true, x, y, width, height);
-        if (win.get_maximize_flags() !== 0) {
-            win.unmaximize();
-            // Wayland applies the unmaximize asynchronously; resize on the next idle
+        const fullscreen = win.is_fullscreen();
+        const maximized = win.get_maximize_flags() !== 0;
+        if (fullscreen || maximized) {
+            // Fullscreen windows ignore move/resize until un-fullscreened.
+            if (fullscreen)
+                win.unmake_fullscreen();
+            if (maximized)
+                win.unmaximize();
+            // Wayland applies these state changes asynchronously; resize on the next idle
             // so our geometry isn't overwritten by the restored size.
             const id = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
                 _idleIds.delete(id);
