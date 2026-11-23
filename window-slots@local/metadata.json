@@ -1,0 +1,8 @@
+{
+  "uuid": "window-slots@local",
+  "name": "Window Slots",
+  "description": "Tag windows with numbers to jump to them (Super+N) and snap 2–4 windows into fixed layouts (Super+Alt+1…5).",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.window-slots",
+  "version": 1
+}
