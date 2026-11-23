@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.window-slots" path="/org/gnome/shell/extensions/window-slots/">
+    <key name="slot-tag-1" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;1']</default>
+      <summary>Tag focused window as slot 1</summary>
+    </key>
+    <key name="slot-tag-2" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;2']</default>
+      <summary>Tag focused window as slot 2</summary>
+    </key>
+    <key name="slot-tag-3" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;3']</default>
+      <summary>Tag focused window as slot 3</summary>
+    </key>
+    <key name="slot-tag-4" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;4']</default>
+      <summary>Tag focused window as slot 4</summary>
+    </key>
+    <key name="slot-tag-5" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;5']</default>
+      <summary>Tag focused window as slot 5</summary>
+    </key>
+    <key name="slot-tag-6" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;6']</default>
+      <summary>Tag focused window as slot 6</summary>
+    </key>
+    <key name="slot-tag-7" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;7']</default>
+      <summary>Tag focused window as slot 7</summary>
+    </key>
+    <key name="slot-tag-8" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;8']</default>
+      <summary>Tag focused window as slot 8</summary>
+    </key>
+    <key name="slot-tag-9" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;9']</default>
+      <summary>Tag focused window as slot 9</summary>
+    </key>
+    <key name="slot-go-1" type="as">
+      <default>['&lt;Super&gt;1']</default>
+      <summary>Jump to slot 1</summary>
+    </key>
+    <key name="slot-go-2" type="as">
+      <default>['&lt;Super&gt;2']</default>
+      <summary>Jump to slot 2</summary>
+    </key>
+    <key name="slot-go-3" type="as">
+      <default>['&lt;Super&gt;3']</default>
+      <summary>Jump to slot 3</summary>
+    </key>
+    <key name="slot-go-4" type="as">
+      <default>['&lt;Super&gt;4']</default>
+      <summary>Jump to slot 4</summary>
+    </key>
+    <key name="slot-go-5" type="as">
+      <default>['&lt;Super&gt;5']</default>
+      <summary>Jump to slot 5</summary>
+    </key>
+    <key name="slot-go-6" type="as">
+      <default>['&lt;Super&gt;6']</default>
+      <summary>Jump to slot 6</summary>
+    </key>
+    <key name="slot-go-7" type="as">
+      <default>['&lt;Super&gt;7']</default>
+      <summary>Jump to slot 7</summary>
+    </key>
+    <key name="slot-go-8" type="as">
+      <default>['&lt;Super&gt;8']</default>
+      <summary>Jump to slot 8</summary>
+    </key>
+    <key name="slot-go-9" type="as">
+      <default>['&lt;Super&gt;9']</default>
+      <summary>Jump to slot 9</summary>
+    </key>
+    <key name="slot-overview" type="as">
+      <default>['&lt;Super&gt;0']</default>
+      <summary>Show slot overview</summary>
+    </key>
+    <key name="layout-recent-1" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;1']</default>
+      <summary>Layout 1 with recent windows</summary>
+    </key>
+    <key name="layout-recent-2" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;2']</default>
+      <summary>Layout 2 with recent windows</summary>
+    </key>
+    <key name="layout-recent-3" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;3']</default>
+      <summary>Layout 3 with recent windows</summary>
+    </key>
+    <key name="layout-recent-4" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;4']</default>
+      <summary>Layout 4 with recent windows</summary>
+    </key>
+    <key name="layout-recent-5" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;5']</default>
+      <summary>Layout 5 with recent windows</summary>
+    </key>
+    <key name="layout-slots-1" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;&lt;Shift&gt;1']</default>
+      <summary>Layout 1 with slot windows</summary>
+    </key>
+    <key name="layout-slots-2" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;&lt;Shift&gt;2']</default>
+      <summary>Layout 2 with slot windows</summary>
+    </key>
+    <key name="layout-slots-3" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;&lt;Shift&gt;3']</default>
+      <summary>Layout 3 with slot windows</summary>
+    </key>
+    <key name="layout-slots-4" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;&lt;Shift&gt;4']</default>
+      <summary>Layout 4 with slot windows</summary>
+    </key>
+    <key name="layout-slots-5" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;&lt;Shift&gt;5']</default>
+      <summary>Layout 5 with slot windows</summary>
+    </key>
+    <key name="saved-overrides" type="s">
+      <default>''</default>
+      <summary>Original values of settings overridden while enabled (JSON, internal)</summary>
+    </key>
+  </schema>
+</schemalist>
