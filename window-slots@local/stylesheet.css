@@ -1,0 +1,23 @@
+/* Snap panel (lib/flyout.js) */
+.ws-flyout {
+  background-color: rgba(36, 36, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 10px;
+  spacing: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.ws-flyout-row { spacing: 10px; }
+.ws-flyout-shape {
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.ws-flyout-cell {
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.ws-flyout-cell:hover {
+  background-color: -st-accent-color;
+  border-color: -st-accent-color;
+}

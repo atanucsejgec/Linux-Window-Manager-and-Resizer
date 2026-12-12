@@ -7,10 +7,13 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {computeCells, SHAPES} from './lib/geometry.js';
 import {sharedStore} from './lib/slots.js';
-import {pickRecent, pickFromSlots} from './lib/pick.js';
+import {pickRecent, pickFromSlots, pickAround} from './lib/pick.js';
 import {SettingsGuard} from './lib/settingsGuard.js';
 import {isTaggable, activate, workAreaFor, applyLayout, cancelPending} from './lib/actions.js';
 import {notice, destroyNotices, appNameOf, SlotPopup} from './lib/ui.js';
+import {LinkedResize} from './lib/linkResize.js';
+import {Flyout} from './lib/flyout.js';
+import {HoverWatch} from './lib/hoverWatch.js';
 
 const SHELL_KEYS = 'org.gnome.shell.keybindings';
 const TILING_ASSISTANT = 'org.gnome.shell.extensions.tiling-assistant';
@@ -27,6 +30,9 @@ export default class WindowSlotsExtension extends Extension {
         this._bindings = [];
         this._windowSignals = new Map(); // win -> handler id for 'unmanaged'
         this._popup = new SlotPopup();
+        this._linked = new LinkedResize();
+        this._flyout = new Flyout({onPick: (win, shapeId, i) => this._snapTo(win, shapeId, i)});
+        this._hover = new HoverWatch(this._flyout);
 
         this._guard = new SettingsGuard(lookupSettings, {
             load: () => {
@@ -75,6 +81,12 @@ export default class WindowSlotsExtension extends Extension {
         this._windowSignals.clear();
         this._popup.destroy();
         this._popup = null;
+        this._hover.destroy();
+        this._hover = null;
+        this._flyout.destroy();
+        this._flyout = null;
+        this._linked.destroy();
+        this._linked = null;
         cancelPending();
         destroyNotices();
         this._guard.restoreAll();
@@ -123,7 +135,9 @@ export default class WindowSlotsExtension extends Extension {
         const ws = global.workspace_manager.get_active_workspace();
         const mru = global.display.get_tab_list(Meta.TabList.NORMAL, ws);
         const rects = computeCells(id, workAreaFor(global.display.focus_window ?? mru[0] ?? null));
-        applyLayout(pickRecent(mru, rects.length), rects, ws);
+        const windows = pickRecent(mru, rects.length);
+        applyLayout(windows, rects, ws);
+        this._linked.link(windows, rects);
     }
 
     _layoutSlots(id) {
@@ -131,10 +145,22 @@ export default class WindowSlotsExtension extends Extension {
         const rects = computeCells(id, workAreaFor(global.display.focus_window));
         const {windows, empty} = pickFromSlots(sharedStore, rects.length);
         applyLayout(windows, rects, ws);
+        this._linked.link(windows, rects);
         if (empty.length === 1)
             notice(`Slot ${empty[0]} is empty`);
         else if (empty.length > 1)
             notice(`Slots ${empty.join(', ')} are empty`);
+    }
+
+    /** Snap panel pick: win into cell i, the last-used windows into the other cells. */
+    _snapTo(win, shapeId, i) {
+        const ws = global.workspace_manager.get_active_workspace();
+        const rects = computeCells(shapeId, workAreaFor(win));
+        const mru = global.display.get_tab_list(Meta.TabList.NORMAL, ws);
+        const windows = pickAround(win, mru, rects.length, i);
+        applyLayout(windows, rects, ws);
+        this._linked.link(windows, rects);
+        activate(win);
     }
 
     _warnDashToPanel() {

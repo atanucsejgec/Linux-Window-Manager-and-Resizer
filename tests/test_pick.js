@@ -35,3 +35,17 @@ test('duplicate window fills lowest slot only', () => {
     assertEqual(r.windows.map(name), ['a', null]);
     assertEqual(r.empty, []);
 });
+
+import {pickAround} from '../window-slots@local/lib/pick.js';
+
+test('around: picked window in its cell, last used fills the other', () =>
+    assertEqual(pickAround(a, [c, a, d], 2, 0).map(name), ['a', 'c']));
+
+test('around: picked window in the right cell', () =>
+    assertEqual(pickAround(a, [a, c, d], 2, 1).map(name), ['c', 'a']));
+
+test('around: three columns, middle picked, others in last-used order', () =>
+    assertEqual(pickAround(a, [d, c, a], 3, 1).map(name), ['d', 'a', 'c']));
+
+test('around: minimized skipped, missing windows leave cells empty', () =>
+    assertEqual(pickAround(a, [b, a], 3, 2).map(name), [null, null, 'a']));

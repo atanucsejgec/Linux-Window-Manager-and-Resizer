@@ -35,3 +35,19 @@ export function pickFromSlots(store, n) {
     }
     return {windows, empty};
 }
+
+/**
+ * Snap panel pick: `win` goes into cell `index`; the other cells, in order, get the most
+ * recently used other windows (minimized ones skipped).
+ *
+ * @param {object} win
+ * @param {object[]} mruWindows windows, most recently used first (may include win)
+ * @param {number} n number of cells
+ * @param {number} index win's cell
+ * @returns {Array<object|null>} exactly n entries
+ */
+export function pickAround(win, mruWindows, n, index) {
+    const others = pickRecent(mruWindows.filter(w => w !== win), n - 1);
+    others.splice(index, 0, win);
+    return others;
+}
