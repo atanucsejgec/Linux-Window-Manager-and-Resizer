@@ -23,7 +23,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 DTP_ZIP=dist/cache/${DTP_UUID}_v$DTP_VERSION.zip
 if ! echo "$DTP_SHA256  $DTP_ZIP" | sha256sum -c --status >/dev/null 2>&1; then
-    curl -fsSL --retry 3 -o "$DTP_ZIP" "$DTP_URL"
+    curl -fsSL --retry 5 --retry-all-errors -o "$DTP_ZIP" "$DTP_URL"
     echo "$DTP_SHA256  $DTP_ZIP" | sha256sum -c --quiet
 fi
 
