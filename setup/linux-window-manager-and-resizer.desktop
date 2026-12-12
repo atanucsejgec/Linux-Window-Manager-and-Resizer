@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Window Manager and Resizer first-login setup
+Comment=Turns on the installed extensions once, at the first login after installing
+Exec=/usr/libexec/linux-window-manager-and-resizer/first-login
+OnlyShowIn=GNOME;ubuntu:GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Application

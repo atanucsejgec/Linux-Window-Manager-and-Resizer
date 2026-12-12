@@ -1,10 +1,10 @@
 {
   "uuid": "window-slots@local",
   "name": "Window Slots",
-  "description": "Tag windows with numbers to jump to them (Super+N) and snap 2–4 windows into fixed layouts (Super+Alt+1…5).",
+  "description": "Tag windows with numbers to jump to them (Super+N), snap 2–4 windows into layouts (Super+Alt+1…5 or a panel on the window's top-right corner), and resize side-by-side windows together.",
   "shell-version": ["50"],
   "settings-schema": "org.gnome.shell.extensions.window-slots",
   "url": "https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer",
-  "version-name": "1.0.0",
-  "version": 1
+  "version-name": "1.1.0",
+  "version": 2
 }

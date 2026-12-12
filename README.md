@@ -10,7 +10,7 @@
 ![JavaScript](https://img.shields.io/badge/GJS-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 [![License](https://img.shields.io/badge/License-MIT-00C87A?style=for-the-badge)](LICENSE)
 
-**Give any window a number and jump to it, and put 2, 3 or 4 windows side by side with one shortcut**
+**Give any window a number and jump to it, and put 2, 3 or 4 windows side by side with one shortcut or one click — they resize together**
 
 <a href="https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer/releases/latest"><img src="docs/download.svg" alt="Download the extension for GNOME on Linux" width="222"></a>
 
@@ -39,6 +39,8 @@
 * **Five shapes** that fill the screen with no gaps
 * Uses your **last-used windows**, or your **numbered slots** if you add Shift
 * Maximized and fullscreen windows are put into place too
+* **Snap panel:** rest the mouse on a window's top-right corner (where its buttons are) and pick a spot from the five shapes, like Windows' snap layouts; your last-used windows fill the other spots
+* **Resize together:** drag the edge between two windows and the window next to it follows, so they never overlap
 * Minimized windows are left alone
 
 ### 🛡️ Plays nicely with your desktop
@@ -74,9 +76,16 @@ You need **GNOME 50** (for example Ubuntu 26.04).
 
 1. Download **[Linux-Window-Manager-and-Resizer.deb](https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer/releases/latest/download/Linux-Window-Manager-and-Resizer.deb)**
 2. **Double-click** it and press **Install**
-3. **Log out and back in**
-4. Open the **Extensions** app and turn on **Window Slots**
-   (no Extensions app? Run `gnome-extensions enable window-slots@local` in a terminal)
+3. **Log out and back in**: Window Slots turns itself on
+
+### Full Setup: the extension plus a bottom taskbar
+
+**[Linux-Window-Manager-and-Resizer-Full-Setup.deb](https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer/releases/latest/download/Linux-Window-Manager-and-Resizer-Full-Setup.deb)** installs the same extension plus **[Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel)** with a ready-made taskbar: GNOME's top bar moved to the bottom, 48 px tall, app icons in the middle, a Tux button for the app grid, and Ubuntu Dock turned off.
+
+1. Download it, **double-click** it and press **Install**
+2. **Log out and back in**: the taskbar is at the bottom and both extensions are on
+
+The taskbar settings are applied once, at the first login after installing, so changes you make later stay. Install either this file or the plain `.deb`, not both (installing one replaces the other).
 
 > ⚠️ **Note:** the installer may warn that the file comes from outside the Ubuntu store. That is normal for a downloaded `.deb`; press **Install** to go on.
 
@@ -95,7 +104,8 @@ gnome-extensions enable window-slots@local
 **Turn off Window Slots first**, so GNOME gets its Super+1…9 shortcuts back. Then remove it:
 
 ```bash
-sudo apt remove gnome-shell-extension-window-slots    # installed from the .deb
+sudo apt remove gnome-shell-extension-window-slots           # installed from the .deb
+sudo apt remove linux-window-manager-and-resizer-full-setup  # installed from the Full Setup .deb
 gnome-extensions uninstall window-slots@local         # installed from the .zip
 ```
 
@@ -109,7 +119,7 @@ cd Linux-Window-Manager-and-Resizer
 
 ./install.sh            # link it into your own extensions folder
 gjs -m tests/run.js     # run the tests
-./build.sh              # make the .deb and .zip in dist/
+./build.sh              # make both .deb files and the .zip in dist/
 ```
 
 After `./install.sh`, log out and back in, then run `gnome-extensions enable window-slots@local`.
@@ -124,7 +134,8 @@ After `./install.sh`, log out and back in, then run `gnome-extensions enable win
 | GNOME Shell 50 | Shortcuts, notices and the slot popup |
 | Mutter (Meta) | Focusing, moving and resizing windows |
 | GSettings | Shortcuts and saved settings |
-| dpkg-deb | The `.deb` package |
+| dpkg-deb | The `.deb` packages |
+| [Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel) v74 | The bottom taskbar in the Full Setup `.deb` |
 
 ---
 
@@ -142,6 +153,11 @@ flowchart TD
     C --> G
     D --> G
     G --> H([🪟 Mutter moves and focuses windows])
+    G --> J[linkResize.js + linked.js<br/>neighbours follow a resize]
+    K([🖱️ Mouse rests on a corner]) --> L[hoverWatch.js + hover.js]
+    L --> M[flyout.js<br/>snap panel]
+    M --> F
+    J --> H
     B -->|on / off| I[settingsGuard.js<br/>save and restore GNOME settings]
 
     style A fill:#3987E5,color:#fff
@@ -157,17 +173,28 @@ flowchart TD
 window-slots@local/
 ├── extension.js             # Shortcuts and wiring
 ├── metadata.json
+├── stylesheet.css           # Snap panel look
 ├── lib/
 │   ├── slots.js             # Which window has which number
 │   ├── pick.js              # Which windows go into a layout
 │   ├── geometry.js          # The five shapes
 │   ├── actions.js           # Focus, move and resize windows
+│   ├── linked.js            # Which edges move together (pure math)
+│   ├── hover.js             # When and where the snap panel opens (pure math)
+│   ├── hoverWatch.js        # Watches the mouse on window corners
+│   ├── flyout.js            # The snap panel
+│   ├── linkResize.js        # Neighbours follow while you resize
 │   ├── ui.js                # Notices and the Super+0 popup
 │   ├── keys.js              # Number keys in the popup
 │   └── settingsGuard.js     # Change GNOME settings and put them back
 └── schemas/                 # Shortcuts
+setup/
+├── dash-to-panel.ini        # Taskbar settings for the Full Setup
+├── tux.svg                  # App grid button icon
+├── first-login.sh           # Turns the extensions on once after installing
+└── linux-window-manager-and-resizer.desktop  # Runs it at login
 tests/                       # Tests (plain gjs)
-build.sh                     # Make the .deb and .zip
+build.sh                     # Make both .deb files and the .zip
 install.sh                   # Install from source
 ```
 
@@ -185,6 +212,8 @@ install.sh                   # Install from source
 
 1. Click the windows you want, the most important one **last**
 2. Press **Super+Alt+2** for three columns, or another number for another shape
+3. Or rest the mouse on a window's top-right corner for half a second and click a spot in the panel that opens: that window goes there, and your last-used windows fill the other spots
+4. Drag the edge between two windows to resize them together; drag a window by its title bar to take it out of the layout
 
 ---
 
@@ -204,6 +233,9 @@ It now jumps to slot 1. Your dock apps still open with a click, and the shortcut
 
 **Q: Why are my numbers gone after logging in?**
 Numbers belong to open windows, and those close when you log out.
+
+**Q: Can I get my old top bar back after the Full Setup?**
+Yes: turn off **Dash to Panel** and turn on **Ubuntu Dock** in the Extensions app.
 
 **Q: Does it work on other GNOME versions?**
 It is made for GNOME 50 only.
@@ -242,12 +274,16 @@ Built with ❤️ for the Linux community
 
 This project is released under the [MIT License](LICENSE). Copyright (c) 2026 Atanu Biswas.
 
+The **Full Setup `.deb`** also contains **Dash to Panel** v74, which is a separate project under the [GNU GPL v2 or later](https://github.com/home-sweet-gnome/dash-to-panel/blob/master/COPYING). It is downloaded unchanged from its [official release](https://github.com/home-sweet-gnome/dash-to-panel/releases/tag/v74) when the package is built; its license is installed with it. None of its code is in this repository.
+
 ---
 
 ## 🙏 Acknowledgements
 
 * GNOME Shell and Mutter
 * GJS
+* [Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel) for the bottom taskbar in the Full Setup
+* Tux by Larry Ewing (lewing@isc.tamu.edu), made with The GIMP
 
 ---
 
