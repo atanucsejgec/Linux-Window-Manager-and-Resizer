@@ -90,7 +90,7 @@ You need **GNOME 50** (for example Ubuntu 26.04).
 
 ### Full Setup: the extension plus a bottom taskbar
 
-**[Linux-Window-Manager-and-Resizer-Full-Setup.deb](https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer/releases/latest/download/Linux-Window-Manager-and-Resizer-Full-Setup.deb)** installs the same extension plus **[Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel)** with a ready-made taskbar: GNOME's top bar moved to the bottom, 48 px tall, app icons in the middle, a Tux button for the app grid, and Ubuntu Dock turned off.
+**[Linux-Window-Manager-and-Resizer-Full-Setup.deb](https://github.com/atanucsejgec/Linux-Window-Manager-and-Resizer/releases/latest/download/Linux-Window-Manager-and-Resizer-Full-Setup.deb)** installs the same extension plus **[Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel)** with a ready-made taskbar: GNOME's top bar moved to the bottom, 48 px tall, app icons in the middle, a Tux button for the app grid, only the current workspace's windows on the bar, and Ubuntu Dock turned off.
 
 1. Download it, **double-click** it and press **Install**
 2. **Log out and back in**: the taskbar is at the bottom and both extensions are on
@@ -266,6 +266,13 @@ Terminals paste with Ctrl+Shift+V, and the extension presses that for the termin
 
 **Q: Is my clipboard history saved anywhere?**
 No. It lives in memory only and is gone when you log out. "Clear all" in the Super+V popup empties it at once.
+
+**Q: Can the Full Setup taskbar show windows from every workspace?**
+Yes. It shows only the windows of the workspace you are in; pinned apps always stay. To see them all, turn off **Isolate Workspaces** in Dash to Panel's settings, or run:
+
+```bash
+dconf write /org/gnome/shell/extensions/dash-to-panel/isolate-workspaces false
+```
 
 **Q: Can I get my old top bar back after the Full Setup?**
 Yes: turn off **Dash to Panel** and turn on **Ubuntu Dock** in the Extensions app.
