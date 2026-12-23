@@ -21,3 +21,67 @@
   background-color: -st-accent-color;
   border-color: -st-accent-color;
 }
+
+/* Clipboard history and emoji picker (lib/popup.js, clipPopup.js, emojiPopup.js) */
+.ws-popup {
+  background-color: rgba(36, 36, 36, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 14px;
+  spacing: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+.ws-popup-header { spacing: 10px; }
+.ws-popup-title { font-weight: bold; font-size: 1.1em; }
+.ws-popup-button {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.10);
+}
+.ws-popup-button:hover, .ws-popup-button:focus { background-color: rgba(255, 255, 255, 0.20); }
+.ws-popup-empty { padding: 16px 8px; color: rgba(255, 255, 255, 0.7); }
+.ws-popup-hint { font-size: 0.85em; color: rgba(255, 255, 255, 0.6); }
+
+.ws-clip-scroll { width: 480px; max-height: 520px; }
+.ws-clip-list { spacing: 6px; }
+.ws-clip-row {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.05);
+  text-align: left;
+}
+.ws-clip-row:selected, .ws-clip-row:focus { background-color: rgba(255, 255, 255, 0.16); }
+.ws-clip-index { color: rgba(255, 255, 255, 0.5); min-width: 1em; }
+.ws-clip-image { border-radius: 6px; }
+.ws-clip-kind { color: rgba(255, 255, 255, 0.7); }
+
+.ws-emoji-search { width: 440px; border-radius: 10px; padding: 6px 10px; }
+.ws-emoji-tabs { spacing: 2px; }
+.ws-emoji-tab {
+  font-size: 18px;
+  width: 40px;
+  height: 36px;
+  border-radius: 8px;
+}
+.ws-emoji-tab:hover { background-color: rgba(255, 255, 255, 0.12); }
+.ws-emoji-tab:checked { background-color: rgba(255, 255, 255, 0.22); }
+.ws-emoji-scroll { width: 460px; height: 330px; }
+.ws-emoji-row { spacing: 2px; }
+.ws-emoji {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+.ws-emoji:hover { background-color: rgba(255, 255, 255, 0.16); }
+
+/* Snap panel's "Keep on top" toggle (lib/flyout.js) */
+.ws-flyout-pin {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.ws-flyout-pin:hover { background-color: rgba(255, 255, 255, 0.16); }
+.ws-flyout-pin:checked { background-color: -st-accent-color; }

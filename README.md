@@ -43,9 +43,16 @@
 * **Resize together:** drag the edge between two windows and the window next to it follows, so they never overlap
 * Minimized windows are left alone
 
+### 🪄 More from Windows
+
+* **Always on top:** **Super+Ctrl+T**, or the **📌 Keep on top** button in the snap panel, keeps a window above all others; press or click again to stop. GNOME's own window menu has it too: **Alt+Space → Always on Top**
+* **Aero Shake:** shake a window by its title bar and every other window minimizes; shake it again and they come back
+* **Clipboard history:** **Super+V** lists the last 30 things you copied, **text and pictures**; click one (or press 1–9) to paste it. Kept in memory only, so it is gone when you log out, and passwords marked secret by password managers are never kept
+* **Emoji picker:** **Super+.** opens a searchable emoji panel; click an emoji or press Enter to type it into the app you were in
+
 ### 🛡️ Plays nicely with your desktop
 
-* Only takes over GNOME's **Super+1…9**, and gives it back when you turn the extension off
+* Only takes over GNOME's **Super+1…9**, **Super+V** (the notification list stays on **Super+M**) and **Super+.** (IBus emoji typing stays on **Super+;**), and gives them back when you turn the extension off
 * Keeps **Tiling Assistant's** drag-to-edge snapping working
 
 ---
@@ -63,6 +70,9 @@
 | **Super+Alt+4** | Four quadrants |
 | **Super+Alt+5** | Two thirds + one third |
 | **Super+Alt+Shift+1…5** | Same shapes, filled with slots 1, 2, 3… |
+| **Super+Ctrl+T** | Keep the current window on top (press again to stop) |
+| **Super+V** | Clipboard history |
+| **Super+.** | Emoji picker |
 
 **Super** is the Windows key.
 
@@ -134,6 +144,8 @@ After `./install.sh`, log out and back in, then run `gnome-extensions enable win
 | GNOME Shell 50 | Shortcuts, notices and the slot popup |
 | Mutter (Meta) | Focusing, moving and resizing windows |
 | GSettings | Shortcuts and saved settings |
+| Meta.Selection / St.Clipboard | Clipboard history and pasting |
+| Clutter virtual keyboard | Pressing the paste keys for you |
 | dpkg-deb | The `.deb` packages |
 | [Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel) v74 | The bottom taskbar in the Full Setup `.deb` |
 
@@ -173,7 +185,8 @@ flowchart TD
 window-slots@local/
 ├── extension.js             # Shortcuts and wiring
 ├── metadata.json
-├── stylesheet.css           # Snap panel look
+├── stylesheet.css           # Snap panel and popup look
+├── LICENSE-UNICODE          # License of the emoji data
 ├── lib/
 │   ├── slots.js             # Which window has which number
 │   ├── pick.js              # Which windows go into a layout
@@ -183,6 +196,16 @@ window-slots@local/
 │   ├── hover.js             # When and where the snap panel opens (pure math)
 │   ├── hoverWatch.js        # Watches the mouse on window corners
 │   ├── flyout.js            # The snap panel
+│   ├── shake.js             # Is a window being shaken? (pure math)
+│   ├── aeroShake.js         # Minimize / restore the other windows
+│   ├── clipHistory.js       # Clipboard history list (pure)
+│   ├── clipboard.js         # Watch the clipboard, paste into apps
+│   ├── pasteKeys.js         # Ctrl+V or Ctrl+Shift+V (terminals)
+│   ├── popup.js             # Base for the two popups below
+│   ├── clipPopup.js         # Super+V popup
+│   ├── emoji.js             # Emoji search (pure)
+│   ├── emojiData.js         # Emoji list, made by tools/make-emoji-data.py
+│   ├── emojiPopup.js        # Super+. popup
 │   ├── linkResize.js        # Neighbours follow while you resize
 │   ├── ui.js                # Notices and the Super+0 popup
 │   ├── keys.js              # Number keys in the popup
@@ -194,6 +217,7 @@ setup/
 ├── first-login.sh           # Turns the extensions on once after installing
 └── linux-window-manager-and-resizer.desktop  # Runs it at login
 tests/                       # Tests (plain gjs)
+tools/make-emoji-data.py     # Rebuild emojiData.js from Unicode's emoji-test.txt
 build.sh                     # Make both .deb files and the .zip
 install.sh                   # Install from source
 ```
@@ -233,6 +257,15 @@ It now jumps to slot 1. Your dock apps still open with a click, and the shortcut
 
 **Q: Why are my numbers gone after logging in?**
 Numbers belong to open windows, and those close when you log out.
+
+**Q: Super+V used to open my notifications. Where are they now?**
+On **Super+M**, or click the clock. Super+V goes back to the notifications when you turn the extension off.
+
+**Q: The pasted text or emoji did not appear in my terminal.**
+Terminals paste with Ctrl+Shift+V, and the extension presses that for the terminals it knows (GNOME Terminal, Ptyxis, Console, Kitty, Alacritty, WezTerm, foot, Ghostty, Konsole, Tilix, xterm and more). In any other app, the item is still on the clipboard: press Ctrl+V yourself.
+
+**Q: Is my clipboard history saved anywhere?**
+No. It lives in memory only and is gone when you log out. "Clear all" in the Super+V popup empties it at once.
 
 **Q: Can I get my old top bar back after the Full Setup?**
 Yes: turn off **Dash to Panel** and turn on **Ubuntu Dock** in the Extensions app.
@@ -276,6 +309,8 @@ This project is released under the [MIT License](LICENSE). Copyright (c) 2026 At
 
 The **Full Setup `.deb`** also contains **Dash to Panel** v74, which is a separate project under the [GNU GPL v2 or later](https://github.com/home-sweet-gnome/dash-to-panel/blob/master/COPYING). It is downloaded unchanged from its [official release](https://github.com/home-sweet-gnome/dash-to-panel/releases/tag/v74) when the package is built; its license is installed with it. None of its code is in this repository.
 
+The emoji list (`emojiData.js`) is made from Unicode's data files, used under the [Unicode License v3](window-slots@local/LICENSE-UNICODE).
+
 ---
 
 ## 🙏 Acknowledgements
@@ -284,6 +319,7 @@ The **Full Setup `.deb`** also contains **Dash to Panel** v74, which is a separa
 * GJS
 * [Dash to Panel](https://github.com/home-sweet-gnome/dash-to-panel) for the bottom taskbar in the Full Setup
 * Tux by Larry Ewing (lewing@isc.tamu.edu), made with The GIMP
+* Emoji names and groups from [Unicode's emoji data](https://unicode.org/Public/emoji/latest/) (Unicode License v3)
 
 ---
 

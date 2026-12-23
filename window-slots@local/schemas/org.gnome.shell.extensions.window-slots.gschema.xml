@@ -121,5 +121,17 @@
       <default>''</default>
       <summary>Original values of settings overridden while enabled (JSON, internal)</summary>
     </key>
+    <key name="keep-on-top" type="as">
+      <default>['&lt;Super&gt;&lt;Control&gt;t']</default>
+      <summary>Keep the focused window above all others (press again to stop)</summary>
+    </key>
+    <key name="clipboard-history" type="as">
+      <default>['&lt;Super&gt;v']</default>
+      <summary>Show clipboard history</summary>
+    </key>
+    <key name="emoji-picker" type="as">
+      <default>['&lt;Super&gt;period']</default>
+      <summary>Show emoji picker</summary>
+    </key>
   </schema>
 </schemalist>

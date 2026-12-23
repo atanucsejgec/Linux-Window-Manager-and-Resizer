@@ -14,9 +14,14 @@ import {notice, destroyNotices, appNameOf, SlotPopup} from './lib/ui.js';
 import {LinkedResize} from './lib/linkResize.js';
 import {Flyout} from './lib/flyout.js';
 import {HoverWatch} from './lib/hoverWatch.js';
+import {AeroShake} from './lib/aeroShake.js';
+import {ClipboardWatcher, destroyPaste} from './lib/clipboard.js';
+import {ClipPopup} from './lib/clipPopup.js';
+import {EmojiPopup} from './lib/emojiPopup.js';
 
 const SHELL_KEYS = 'org.gnome.shell.keybindings';
 const TILING_ASSISTANT = 'org.gnome.shell.extensions.tiling-assistant';
+const IBUS_EMOJI = 'org.freedesktop.ibus.panel.emoji';
 const DASH_TO_PANEL_UUID = 'dash-to-panel@jderose9.github.com';
 
 function lookupSettings(schemaId) {
@@ -31,8 +36,15 @@ export default class WindowSlotsExtension extends Extension {
         this._windowSignals = new Map(); // win -> handler id for 'unmanaged'
         this._popup = new SlotPopup();
         this._linked = new LinkedResize();
-        this._flyout = new Flyout({onPick: (win, shapeId, i) => this._snapTo(win, shapeId, i)});
+        this._flyout = new Flyout({
+            onPick: (win, shapeId, i) => this._snapTo(win, shapeId, i),
+            onPin: win => this._toggleAbove(win),
+        });
         this._hover = new HoverWatch(this._flyout);
+        this._shake = new AeroShake();
+        this._clipWatch = new ClipboardWatcher();
+        this._clipPopup = new ClipPopup();
+        this._emojiPopup = new EmojiPopup();
 
         this._guard = new SettingsGuard(lookupSettings, {
             load: () => {
@@ -52,12 +64,19 @@ export default class WindowSlotsExtension extends Extension {
             this._guard.override(SHELL_KEYS, `switch-to-application-${n}`, emptyKeys);
         this._guard.override(TILING_ASSISTANT, 'disable-tile-groups', new GLib.Variant('b', true));
         this._guard.override(TILING_ASSISTANT, 'enable-raise-tile-group', new GLib.Variant('b', false));
+        // Super+V becomes clipboard history; the notification list keeps Super+M.
+        this._guard.override(SHELL_KEYS, 'toggle-message-tray', new GLib.Variant('as', ['<Super>m']));
+        // IBus swallows Super+. for its own emoji typing; leave it Super+; so our picker opens.
+        this._guard.override(IBUS_EMOJI, 'hotkey', new GLib.Variant('as', ['<Super>semicolon']));
 
         for (let n = 1; n <= 9; n++) {
             this._bind(`slot-tag-${n}`, () => this._tag(n));
             this._bind(`slot-go-${n}`, () => this._go(n));
         }
         this._bind('slot-overview', () => this._popup.open(sharedStore.entries(), n => this._go(n)));
+        this._bind('keep-on-top', () => this._toggleAbove());
+        this._bind('clipboard-history', () => this._showOnly(this._clipPopup));
+        this._bind('emoji-picker', () => this._showOnly(this._emojiPopup));
         for (const id of Object.keys(SHAPES).map(Number)) {
             this._bind(`layout-recent-${id}`, () => this._layoutRecent(id));
             this._bind(`layout-slots-${id}`, () => this._layoutSlots(id));
@@ -81,6 +100,10 @@ export default class WindowSlotsExtension extends Extension {
         this._windowSignals.clear();
         this._popup.destroy();
         this._popup = null;
+        for (const p of [this._emojiPopup, this._clipPopup, this._clipWatch, this._shake])
+            p.destroy();
+        this._emojiPopup = this._clipPopup = this._clipWatch = this._shake = null;
+        destroyPaste();
         this._hover.destroy();
         this._hover = null;
         this._flyout.destroy();
@@ -161,6 +184,29 @@ export default class WindowSlotsExtension extends Extension {
         applyLayout(windows, rects, ws);
         this._linked.link(windows, rects);
         activate(win);
+    }
+
+    /** Pin or unpin `win` (default: the focused window) above all others. */
+    _toggleAbove(win = global.display.focus_window) {
+        if (!isTaggable(win)) {
+            notice("Can't keep this window on top");
+            return;
+        }
+        if (win.is_above()) {
+            win.unmake_above();
+            notice('Always on top: off');
+        } else {
+            win.make_above();
+            notice('Always on top: on');
+        }
+    }
+
+    /** Open one popup, closing the others first. */
+    _showOnly(popup) {
+        for (const p of [this._clipPopup, this._emojiPopup, this._popup])
+            if (p !== popup)
+                p.close();
+        popup.open();
     }
 
     _warnDashToPanel() {

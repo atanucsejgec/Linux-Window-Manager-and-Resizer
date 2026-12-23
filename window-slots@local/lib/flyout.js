@@ -13,9 +13,12 @@ const THUMB_W = 96, THUMB_H = 60, GAP = 3;
 const ROWS = [[1, 2, 3], [4, 5]];
 
 export class Flyout {
-    /** @param {{onPick: (win, shapeId: number, cellIndex: number) => void}} opts */
-    constructor({onPick}) {
+    /**
+     * @param {{onPick: (win, shapeId: number, cellIndex: number) => void, onPin: (win) => void}} opts
+     */
+    constructor({onPick, onPin}) {
         this._onPick = onPick;
+        this._onPin = onPin;
         this._actor = null;
         this._win = null;
         this._winIds = [];
@@ -42,6 +45,7 @@ export class Flyout {
                 line.add_child(this._shape(id));
             box.add_child(line);
         }
+        box.add_child(this._pinButton(win));
         Main.layoutManager.addTopChrome(box);
         this._actor = box;
 
@@ -99,6 +103,27 @@ export class Flyout {
 
     destroy() {
         this.close();
+    }
+
+    /** "Keep on top" toggle; lit while the window is pinned. */
+    _pinButton(win) {
+        const pinned = win.is_above();
+        const button = new St.Button({
+            style_class: 'ws-flyout-pin',
+            label: pinned ? '📌  On top: on' : '📌  Keep on top',
+            toggle_mode: true,
+            checked: pinned,
+            can_focus: false,
+            x_align: Clutter.ActorAlign.START,
+            accessible_name: pinned ? 'Stop keeping this window on top' : 'Keep this window on top',
+        });
+        button.connect('clicked', () => {
+            const w = this._win;
+            this.close();
+            if (w)
+                this._onPin(w);
+        });
+        return button;
     }
 
     _shape(id) {
